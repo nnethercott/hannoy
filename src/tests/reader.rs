@@ -126,6 +126,35 @@ fn search_by_item_does_not_contain_item() {
 }
 
 #[test]
+fn search_by_item_with_candidates_does_not_contain_item() {
+    const DIM: usize = 768;
+    let mut rng = rng();
+
+    let DatabaseHandle { env, database, tempdir: _ } =
+        create_database_indices_with_items::<Cosine, DIM, M, M0, _>(0..1, 100, &mut rng);
+    let rtxn = env.read_txn().unwrap();
+
+    let reader = crate::Reader::<Cosine>::open(&rtxn, 0, database).unwrap();
+    let candidates = RoaringBitmap::from_iter(0..20);
+
+    // with a linear scan, then with the graph
+    for linear_below in [1000, 0] {
+        let found = reader
+            .nns(20)
+            .candidates(&candidates)
+            .linear_below(linear_below)
+            .by_item(&rtxn, 0)
+            .unwrap()
+            .unwrap()
+            .into_nns();
+        assert_eq!(
+            RoaringBitmap::from_iter(found.into_iter().map(|(i, _)| i)),
+            RoaringBitmap::from_iter(1..20)
+        );
+    }
+}
+
+#[test]
 fn search_by_item_returns_none_if_not_exists() {
     const DIM: usize = 768;
     let mut rng = rng();
