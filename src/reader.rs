@@ -867,18 +867,18 @@ impl<'e, D: Distance> Reader<'e, D> {
         let vector = UnalignedVector::from_vec(vector);
         let query = Item { header: D::new_header(&vector), vector };
 
-        // If the number of candidates is less than a given threshold, perform linear search
-        if let Some(candidates) = opt.candidates.filter(|_| self.should_linear_scan(opt)) {
-            let nns = self.brute_force_search(&query, rtxn, candidates, opt.count, cancel_fn)?;
-            return Ok(Some(nns));
-        }
-
         // Search over all items except `item`
-        let ef = opt.ef.max(opt.count);
-        let mut path = RoaringBitmap::new();
         let mut candidates = opt.candidates.unwrap_or_else(|| self.item_ids()).clone();
         candidates.remove(item);
 
+        // If the number of candidates is less than a given threshold, perform linear search
+        if self.should_linear_scan(opt) {
+            let nns = self.brute_force_search(&query, rtxn, &candidates, opt.count, cancel_fn)?;
+            return Ok(Some(nns));
+        }
+
+        let ef = opt.ef.max(opt.count);
+        let mut path = RoaringBitmap::new();
         let mut visitor = Visitor::new(vec![item], 0, ef, Some(&candidates));
 
         macro_rules! return_if_cancelled {
