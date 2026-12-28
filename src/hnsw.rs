@@ -608,42 +608,8 @@ mod tests {
     use rand::rngs::StdRng;
 
     use super::HnswBuilder;
-    use crate::distance::{Cosine, Euclidean};
-    use crate::ordered_float::OrderedFloat;
-    use crate::parallel::FrozenReader;
-    use crate::tests::{DatabaseHandle, create_database};
-    use crate::writer::{BuildOption, Writer};
-
-    #[test]
-    fn full_node_accepts_a_closer_link() {
-        const M: usize = 4;
-        const DIM: usize = M + 1;
-        let DatabaseHandle { env, database, tempdir: _ } = create_database::<Euclidean>();
-        let mut wtxn = env.write_txn().unwrap();
-        let writer = Writer::new(database, 0, DIM);
-
-        // item 0 is the origin, 1 to M are far from it and from each other, M + 1 is close to it
-        writer.add_item(&mut wtxn, 0, &[0.0; DIM]).unwrap();
-        for i in 0..=M {
-            let mut vector = [0.0; DIM];
-            vector[i] = if i == M { 1.0 } else { 10.0 };
-            writer.add_item(&mut wtxn, i as u32 + 1, &vector).unwrap();
-        }
-
-        let build_option = BuildOption::default();
-        let mut hnsw = HnswBuilder::<Euclidean, M, M>::new(&build_option);
-        hnsw.layers.push(papaya::HashMap::new());
-        let lmdb = FrozenReader::new(&mut wtxn, 0, database).unwrap();
-        for i in 1..=M as u32 {
-            hnsw.add_link(0, (OrderedFloat(100.0), i), 0, &lmdb).unwrap();
-        }
-        hnsw.add_link(0, (OrderedFloat(1.0), M as u32 + 1), 0, &lmdb).unwrap();
-
-        let layer = hnsw.layers[0].pin();
-        let links: Vec<_> = layer.get(&0).unwrap().links.iter().map(|(_, i)| *i).collect();
-        assert_eq!(links.len(), M);
-        assert!(links.contains(&(M as u32 + 1)), "{links:?}");
-    }
+    use crate::distance::Cosine;
+    use crate::writer::BuildOption;
 
     #[ignore = "just cause"]
     #[test]

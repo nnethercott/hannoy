@@ -99,7 +99,7 @@ impl<D: Distance> fmt::Display for DatabaseHandle<D> {
     }
 }
 
-pub(crate) fn create_database<D: Distance>() -> DatabaseHandle<D> {
+fn create_database<D: Distance>() -> DatabaseHandle<D> {
     env_logger_init();
 
     let _ = rayon::ThreadPoolBuilder::new().num_threads(1).build_global();

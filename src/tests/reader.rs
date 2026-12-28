@@ -5,8 +5,8 @@ use rand::seq::SliceRandom;
 use rand::{RngExt as _, SeedableRng};
 use roaring::RoaringBitmap;
 
-use crate::distance::{BinaryQuantizedCosine, Cosine};
-use crate::tests::{DatabaseHandle, create_database, create_database_indices_with_items, rng};
+use crate::distance::{BinaryQuantizedCosine, Cosine, Euclidean};
+use crate::tests::{create_database, create_database_indices_with_items, rng, DatabaseHandle};
 use crate::{Reader, Writer};
 
 const M: usize = 16;
@@ -166,4 +166,32 @@ fn search_cancellation_works() {
     assert!(!searched.did_cancel());
     let searched = reader.nns(10).by_item_with_cancellation(&rtxn, 0, || true).unwrap().unwrap();
     assert!(searched.did_cancel());
+}
+
+#[test]
+fn full_node_accepts_a_closer_link() {
+    const DIM: usize = M0 + 1;
+    let DatabaseHandle { env, database, tempdir: _ } = create_database::<Euclidean>();
+    let mut wtxn = env.write_txn().unwrap();
+    let writer = Writer::new(database, 0, DIM);
+
+    // Items 1 to M0 are far from each other, so they only link to item 0, at the origin, and
+    // fill it. The last item is close to item 0 and can only be reached through it.
+    let close = M0 as u32 + 1;
+    writer.add_item(&mut wtxn, 0, &[0.0; DIM]).unwrap();
+    for i in 1..=close {
+        let mut vector = [0.0; DIM];
+        vector[i as usize - 1] = if i == close { 1.0 } else { 10.0 };
+        writer.add_item(&mut wtxn, i, &vector).unwrap();
+    }
+    writer.builder(&mut rng()).build::<M, M0>(&mut wtxn).unwrap();
+    wtxn.commit().unwrap();
+
+    let rtxn = env.read_txn().unwrap();
+    let reader = Reader::<Euclidean>::open(&rtxn, 0, database).unwrap();
+    let mut query = [0.0; DIM];
+    query[DIM - 1] = 1.0;
+
+    let found = reader.nns(1).by_vector(&rtxn, &query).unwrap().into_nns();
+    assert_eq!(found, vec![(close, 0.0)]);
 }
