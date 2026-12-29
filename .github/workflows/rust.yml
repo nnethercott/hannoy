@@ -35,7 +35,7 @@ jobs:
     if: ${{ needs.filter-changes.outputs.src-changed == 'true' }}
     strategy:
       matrix:
-        os: [ubuntu-latest, macos-latest]
+        os: [ubuntu-latest, macos-26-intel, macos-26]
         rust:
           - stable
           # - beta
