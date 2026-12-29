@@ -31,34 +31,38 @@ pub(crate) unsafe fn euclid_similarity_avx(
     let mut sum256_4: __m256 = _mm256_setzero_ps();
     let mut i: usize = 0;
     while i < m {
-        let sub256_1: __m256 =
-            _mm256_sub_ps(_mm256_loadu_ps(ptr1.add(0)), _mm256_loadu_ps(ptr2.add(0)));
-        sum256_1 = _mm256_fmadd_ps(sub256_1, sub256_1, sum256_1);
+        unsafe {
+            let sub256_1: __m256 =
+                _mm256_sub_ps(_mm256_loadu_ps(ptr1.add(0)), _mm256_loadu_ps(ptr2.add(0)));
+            sum256_1 = _mm256_fmadd_ps(sub256_1, sub256_1, sum256_1);
 
-        let sub256_2: __m256 =
-            _mm256_sub_ps(_mm256_loadu_ps(ptr1.add(8)), _mm256_loadu_ps(ptr2.add(8)));
-        sum256_2 = _mm256_fmadd_ps(sub256_2, sub256_2, sum256_2);
+            let sub256_2: __m256 =
+                _mm256_sub_ps(_mm256_loadu_ps(ptr1.add(8)), _mm256_loadu_ps(ptr2.add(8)));
+            sum256_2 = _mm256_fmadd_ps(sub256_2, sub256_2, sum256_2);
 
-        let sub256_3: __m256 =
-            _mm256_sub_ps(_mm256_loadu_ps(ptr1.add(16)), _mm256_loadu_ps(ptr2.add(16)));
-        sum256_3 = _mm256_fmadd_ps(sub256_3, sub256_3, sum256_3);
+            let sub256_3: __m256 =
+                _mm256_sub_ps(_mm256_loadu_ps(ptr1.add(16)), _mm256_loadu_ps(ptr2.add(16)));
+            sum256_3 = _mm256_fmadd_ps(sub256_3, sub256_3, sum256_3);
 
-        let sub256_4: __m256 =
-            _mm256_sub_ps(_mm256_loadu_ps(ptr1.add(24)), _mm256_loadu_ps(ptr2.add(24)));
-        sum256_4 = _mm256_fmadd_ps(sub256_4, sub256_4, sum256_4);
+            let sub256_4: __m256 =
+                _mm256_sub_ps(_mm256_loadu_ps(ptr1.add(24)), _mm256_loadu_ps(ptr2.add(24)));
+            sum256_4 = _mm256_fmadd_ps(sub256_4, sub256_4, sum256_4);
 
-        ptr1 = ptr1.add(32);
-        ptr2 = ptr2.add(32);
-        i += 32;
+            ptr1 = ptr1.add(32);
+            ptr2 = ptr2.add(32);
+            i += 32;
+        }
     }
 
-    let mut result = hsum256_ps_avx(sum256_1)
-        + hsum256_ps_avx(sum256_2)
-        + hsum256_ps_avx(sum256_3)
-        + hsum256_ps_avx(sum256_4);
+    let mut result = unsafe {
+        hsum256_ps_avx(sum256_1)
+            + hsum256_ps_avx(sum256_2)
+            + hsum256_ps_avx(sum256_3)
+            + hsum256_ps_avx(sum256_4)
+    };
     for i in 0..n - m {
-        let a = read_unaligned(ptr1.add(i));
-        let b = read_unaligned(ptr2.add(i));
+        let a = unsafe { read_unaligned(ptr1.add(i)) };
+        let b = unsafe { read_unaligned(ptr2.add(i)) };
         result += (a - b).powi(2);
     }
     result
@@ -83,27 +87,40 @@ pub(crate) unsafe fn dot_similarity_avx(
     let mut sum256_4: __m256 = _mm256_setzero_ps();
     let mut i: usize = 0;
     while i < m {
-        sum256_1 = _mm256_fmadd_ps(_mm256_loadu_ps(ptr1), _mm256_loadu_ps(ptr2), sum256_1);
-        sum256_2 =
-            _mm256_fmadd_ps(_mm256_loadu_ps(ptr1.add(8)), _mm256_loadu_ps(ptr2.add(8)), sum256_2);
-        sum256_3 =
-            _mm256_fmadd_ps(_mm256_loadu_ps(ptr1.add(16)), _mm256_loadu_ps(ptr2.add(16)), sum256_3);
-        sum256_4 =
-            _mm256_fmadd_ps(_mm256_loadu_ps(ptr1.add(24)), _mm256_loadu_ps(ptr2.add(24)), sum256_4);
+        unsafe {
+            sum256_1 = _mm256_fmadd_ps(_mm256_loadu_ps(ptr1), _mm256_loadu_ps(ptr2), sum256_1);
+            sum256_2 = _mm256_fmadd_ps(
+                _mm256_loadu_ps(ptr1.add(8)),
+                _mm256_loadu_ps(ptr2.add(8)),
+                sum256_2,
+            );
+            sum256_3 = _mm256_fmadd_ps(
+                _mm256_loadu_ps(ptr1.add(16)),
+                _mm256_loadu_ps(ptr2.add(16)),
+                sum256_3,
+            );
+            sum256_4 = _mm256_fmadd_ps(
+                _mm256_loadu_ps(ptr1.add(24)),
+                _mm256_loadu_ps(ptr2.add(24)),
+                sum256_4,
+            );
 
-        ptr1 = ptr1.add(32);
-        ptr2 = ptr2.add(32);
-        i += 32;
+            ptr1 = ptr1.add(32);
+            ptr2 = ptr2.add(32);
+            i += 32;
+        }
     }
 
-    let mut result = hsum256_ps_avx(sum256_1)
-        + hsum256_ps_avx(sum256_2)
-        + hsum256_ps_avx(sum256_3)
-        + hsum256_ps_avx(sum256_4);
+    let mut result = unsafe {
+        hsum256_ps_avx(sum256_1)
+            + hsum256_ps_avx(sum256_2)
+            + hsum256_ps_avx(sum256_3)
+            + hsum256_ps_avx(sum256_4)
+    };
 
     for i in 0..n - m {
-        let a = read_unaligned(ptr1.add(i));
-        let b = read_unaligned(ptr2.add(i));
+        let a = unsafe { read_unaligned(ptr1.add(i)) };
+        let b = unsafe { read_unaligned(ptr2.add(i)) };
         result += a * b;
     }
     result
