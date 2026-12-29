@@ -544,8 +544,11 @@ impl<'a, D: Distance, const M: usize, const M0: usize> HnswBuilder<'a, D, M, M0>
                 return NodeState { links };
             }
 
+            // no room left, so the new link competes with the existing ones
+            let mut candidates = links.to_vec();
+            candidates.push(q);
             let new_links = self
-                .robust_prune(links.to_vec(), level, self.alpha, lmdb)
+                .robust_prune(candidates, level, self.alpha, lmdb)
                 .map(ArrayVec::from_iter)
                 .unwrap_or_else(|_| node_state.links);
 
