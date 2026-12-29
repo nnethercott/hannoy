@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.1](https://github.com/nnethercott/hannoy/compare/v0.3.0...v0.3.1) - 2026-12-29
+
+### Fixed
+
+- *(ci)* pass secret properly in pypi.yml ([#153](https://github.com/nnethercott/hannoy/pull/153))
+- consider the new link when a node is full ([#147](https://github.com/nnethercott/hannoy/pull/147))
+- remove duplicate cargo tests ([#152](https://github.com/nnethercott/hannoy/pull/152))
+- *(ci)* update snapshots, fix lints, wrap unsafe simd ([#150](https://github.com/nnethercott/hannoy/pull/150))
+- *(ci)* automate pypi releases and fix skipped tests ([#149](https://github.com/nnethercott/hannoy/pull/149))
+
+### Other
+
+- *(ci)* modify test ci runner matricx ([#151](https://github.com/nnethercott/hannoy/pull/151))
+- Improve the licensing situation with the OpenLDAP license
+
 ## [0.3.0](https://github.com/nnethercott/hannoy/compare/v0.2.0...v0.3.0) - 2026-10-22
 
 ### Added
