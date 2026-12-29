@@ -29,7 +29,7 @@ mod hnsw {
         .unwrap()
     }
 
-    fn create_db_and_fill_with_vecs<'e, const DIM: usize>(
+    fn create_db_and_fill_with_vecs<const DIM: usize>(
         env: &'_ Env,
         size: usize,
     ) -> hannoy::Result<(Writer<'_, Cosine>, RwTxn<'_>, Database<'_, Cosine>)> {

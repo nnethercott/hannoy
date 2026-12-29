@@ -1,12 +1,12 @@
 #[cfg(not(windows))]
-use proptest::prelude::*;
+use proptest::prelude::{ProptestConfig, proptest};
 use rand::rngs::{StdRng, ThreadRng};
 use rand::seq::SliceRandom;
 use rand::{RngExt as _, SeedableRng};
 use roaring::RoaringBitmap;
 
 use crate::distance::{BinaryQuantizedCosine, Cosine};
-use crate::tests::{create_database, create_database_indices_with_items, rng, DatabaseHandle};
+use crate::tests::{DatabaseHandle, create_database, create_database_indices_with_items, rng};
 use crate::{Reader, Writer};
 
 const M: usize = 16;

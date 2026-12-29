@@ -352,10 +352,10 @@ impl<'a> Visitor<'a> {
                 // candidates bitmap, but the final result must *not* include them.
                 if res.len() < self.ef || dist < f_max {
                     search_queue.push((Reverse(OrderedFloat(dist)), point));
-                    if let Some(c) = self.candidates {
-                        if !c.contains(point) {
-                            continue;
-                        }
+                    if let Some(c) = self.candidates
+                        && !c.contains(point)
+                    {
+                        continue;
                     }
                     if res.len() == self.ef {
                         let _ = res.push_pop_max((OrderedFloat(dist), point));
@@ -631,7 +631,6 @@ impl<'e, D: Distance> Reader<'e, D> {
     /// # let (reader, env): (Reader<Euclidean>, Env<WithoutTls>) = todo!();
     /// reader.by_items(&env, &[5, 6, 7], 10, 200);
     /// ```
-
     pub fn by_items(
         &self,
         env: &Env<WithoutTls>,
@@ -734,10 +733,10 @@ impl<'e, D: Distance> Reader<'e, D> {
             // We make sure we maintain the number of items
             // in the heap at a maximum of count elements.
             if item_distances.len() >= count {
-                if let Some(mut peek) = item_distances.peek_mut() {
-                    if peek.0 > OrderedFloat(distance) {
-                        *peek = (OrderedFloat(distance), item_id);
-                    }
+                if let Some(mut peek) = item_distances.peek_mut()
+                    && peek.0 > OrderedFloat(distance)
+                {
+                    *peek = (OrderedFloat(distance), item_id);
                 }
             } else {
                 item_distances.push((OrderedFloat(distance), item_id));

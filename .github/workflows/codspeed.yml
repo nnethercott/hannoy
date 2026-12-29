@@ -32,9 +32,10 @@ jobs:
         run: cargo codspeed build
 
       - name: Run the benchmarks
-        uses: CodSpeedHQ/action@v3
+        uses: CodSpeedHQ/action@v5
         env:
           HANNOY_READER_PREFETCH_MEMORY: 1048576 # 1MiB
         with:
+          mode: simulation
           run: cargo codspeed run --bench benchmark
           token: ${{ secrets.CODSPEED_TOKEN }}

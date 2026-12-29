@@ -2,13 +2,13 @@
 use std::path::PathBuf;
 use std::sync::LazyLock;
 
-use crate::{distance, Database, ItemId, Reader, Writer};
+use crate::{Database, ItemId, Reader, Writer, distance};
 use either::Either;
 use heed::{CommitOrAbort, RoTxn, RwTxn, WithoutTls};
 use numpy::ndarray::{ArrayView1, ArrayViewMut, ArrayViewMut1, Dim, Dimension};
 use numpy::{
-    prelude::*, Element, PyReadonlyArray, PyReadonlyArray2, PyReadonlyArrayDyn, PyReadwriteArray,
-    PyReadwriteArrayDyn,
+    Element, PyReadonlyArray, PyReadonlyArray2, PyReadonlyArrayDyn, PyReadwriteArray,
+    PyReadwriteArrayDyn, prelude::*,
 };
 use once_cell::sync::OnceCell;
 use parking_lot::{MappedMutexGuard, Mutex, MutexGuard};
@@ -273,8 +273,8 @@ pub(super) struct PyWriter {
 
 impl PyWriter {
     fn build(&self) -> PyResult<()> {
-        use rand::rngs::StdRng;
         use rand::SeedableRng;
+        use rand::rngs::StdRng;
 
         let mut rng = StdRng::seed_from_u64(42);
         let mut wtxn = get_rw_txn()?;
@@ -407,6 +407,7 @@ macro_rules! hnsw_search {
 }
 
 type ByArrayResult = Either<Vec<(ItemId, f32)>, Vec<Vec<(ItemId, f32)>>>;
+type ByItemsResult = Vec<Option<Vec<(ItemId, f32)>>>;
 
 /// A thread-local Database reader holding its own `RoTxn`. It is safe to spawn multiple readers in
 /// different threads.
@@ -531,20 +532,15 @@ impl PyReader {
     /// Retrieve similar items for each of the batched item IDs.
     // Returns None if the item(s) is not in the database
     #[pyo3(signature = (items, n=10, ef_search=200))]
-    fn by_items(
-        &self,
-        items: Vec<ItemId>,
-        n: usize,
-        ef_search: usize,
-    ) -> PyResult<Vec<Option<Vec<(ItemId, f32)>>>>{
-        let env = ENV.get().ok_or_else( || PyRuntimeError::new_err("No environment"))?;
-        let found = hnsw_search!(&self.dyn_reader, |r| r.by_items(env, &items, n, ef_search)).map_err(h2py_err)?;
-        let results: Vec<Option<Vec<(ItemId, f32)>>> = found.into_iter().map(|opt| opt.map(|s| s.into_nns())).collect();
+    fn by_items(&self, items: Vec<ItemId>, n: usize, ef_search: usize) -> PyResult<ByItemsResult> {
+        let env = ENV.get().ok_or_else(|| PyRuntimeError::new_err("No environment"))?;
+        let found = hnsw_search!(&self.dyn_reader, |r| r.by_items(env, &items, n, ef_search))
+            .map_err(h2py_err)?;
+        let results: ByItemsResult =
+            found.into_iter().map(|opt| opt.map(|s| s.into_nns())).collect();
         Ok(results)
     }
-
 }
-
 
 fn h2py_err<E: Into<crate::error::Error>>(e: E) -> PyErr {
     match e.into() {
