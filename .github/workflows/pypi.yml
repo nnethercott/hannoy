@@ -13,9 +13,12 @@ on:
   workflow_call:
     inputs:
       publish:
-        required: true
+        required: false
         type: boolean
         default: false
+    secrets:
+      PYPI_API_TOKEN:
+        required: true
 
 permissions:
   contents: read
