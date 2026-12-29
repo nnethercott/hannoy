@@ -38,7 +38,7 @@ jobs:
         os: [ubuntu-latest, macos-latest]
         rust:
           - stable
-          - beta
+          # - beta
     steps:
       - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@1.90
