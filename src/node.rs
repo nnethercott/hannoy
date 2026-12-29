@@ -8,9 +8,9 @@ use byteorder::{ByteOrder, NativeEndian};
 use heed::{BoxedError, BytesDecode, BytesEncode};
 use roaring::RoaringBitmap;
 
+use crate::ItemId;
 use crate::distance::Distance;
 use crate::unaligned_vector::UnalignedVector;
-use crate::ItemId;
 
 #[derive(Clone, Debug)]
 pub enum Node<'a, D: Distance> {
@@ -23,19 +23,11 @@ const LINKS_TAG: u8 = 1;
 
 impl<'a, D: Distance> Node<'a, D> {
     pub fn item(self) -> Option<Item<'a, D>> {
-        if let Node::Item(item) = self {
-            Some(item)
-        } else {
-            None
-        }
+        if let Node::Item(item) = self { Some(item) } else { None }
     }
 
     pub fn links(self) -> Option<Links<'a>> {
-        if let Node::Links(links) = self {
-            Some(links)
-        } else {
-            None
-        }
+        if let Node::Links(links) = self { Some(links) } else { None }
     }
 }
 
@@ -195,9 +187,9 @@ mod tests {
     use roaring::RoaringBitmap;
 
     use super::{Item, Links, Node, NodeCodec};
+    use crate::Distance;
     use crate::distance::Cosine;
     use crate::internals::UnalignedVector;
-    use crate::Distance;
 
     #[test]
     fn check_bytes_encode_decode() {
